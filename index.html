@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工位预订系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            background: #e0e6ed;
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .tab-btn.active {
+            background: #3498db;
+            color: white;
+        }
+        .tab-btn:hover {
+            background: #bdc3c7;
+        }
+        .tab-btn.active:hover {
+            background: #2980b9;
+        }
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #555;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        .checkbox-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: normal;
+            cursor: pointer;
+        }
+        .checkbox-group input {
+            width: auto;
+        }
+        .station-list, .booking-list {
+            margin-top: 20px;
+        }
+        .station-item, .booking-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .station-info, .booking-info {
+            flex: 1;
+        }
+        .station-number {
+            font-weight: 600;
+            font-size: 16px;
+            color: #2c3e50;
+        }
+        .station-type {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        .type-fixed {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+        .type-flex {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+        .type-meeting {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+        .timeline {
+            margin-top: 30px;
+        }
+        .timeline-header {
+            display: flex;
+            margin-bottom: 10px;
+            padding-left: 120px;
+        }
+        .timeline-hour {
+            flex: 1;
+            text-align: center;
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+        .timeline-row {
+            display: flex;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        .timeline-station {
+            width: 120px;
+            font-weight: 500;
+            padding-right: 10px;
+        }
+        .timeline-track {
+            flex: 1;
+            height: 40px;
+            background: #ecf0f1;
+            border-radius: 6px;
+            position: relative;
+        }
+        .timeline-block {
+            position: absolute;
+            height: 30px;
+            top: 5px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            color: white;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            padding: 0 5px;
+            cursor: pointer;
+        }
+        .block-fixed {
+            background: #2196f3;
+        }
+        .block-flex {
+            background: #4caf50;
+        }
+        .block-meeting {
+            background: #ff9800;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+        }
+        .message {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .search-box input {
+            flex: 1;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏢 工位预订系统</h1>
+        
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('today')">今日概览</button>
+            <button class="tab-btn" onclick="switchTab('stations')">工位管理</button>
+            <button class="tab-btn" onclick="switchTab('booking')">预订工位</button>
+            <button class="tab-btn" onclick="switchTab('history')">历史记录</button>
+            <button class="tab-btn" onclick="switchTab('cancel')">取消预订</button>
+        </div>
+
+        <div id="today" class="tab-content active">
+            <h2>今日工位使用情况</h2>
+            <div id="today-date" style="color: #7f8c8d; margin-bottom: 20px;"></div>
+            <div id="timeline-container" class="timeline"></div>
+        </div>
+
+        <div id="stations" class="tab-content">
+            <h2>添加工位</h2>
+            <div id="station-message" class="message"></div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>工位编号</label>
+                    <input type="text" id="station-number" placeholder="例如：A01、B02">
+                </div>
+                <div class="form-group">
+                    <label>工位类型</label>
+                    <select id="station-type">
+                        <option value="固定工位">固定工位</option>
+                        <option value="灵活工位">灵活工位</option>
+                        <option value="会议室">会议室</option>
+                    </select>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>容纳人数</label>
+                    <input type="number" id="station-capacity" value="1" min="1">
+                </div>
+                <div class="form-group">
+                    <label>设施</label>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" value="白板" class="facility"> 白板</label>
+                        <label><input type="checkbox" value="显示器" class="facility"> 显示器</label>
+                        <label><input type="checkbox" value="电话" class="facility"> 电话</label>
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="addStation()">添加工位</button>
+            
+            <div class="station-list">
+                <h3 style="margin: 25px 0 15px;">工位列表</h3>
+                <div id="station-list"></div>
+            </div>
+        </div>
+
+        <div id="booking" class="tab-content">
+            <h2>预订工位</h2>
+            <div id="booking-message" class="message"></div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>成员姓名</label>
+                    <input type="text" id="member-name" placeholder="请输入您的姓名">
+                </div>
+                <div class="form-group">
+                    <label>选择工位</label>
+                    <select id="booking-station"></select>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>预订日期</label>
+                    <input type="date" id="booking-date">
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>开始时间</label>
+                    <input type="time" id="start-time" value="09:00">
+                </div>
+                <div class="form-group">
+                    <label>结束时间</label>
+                    <input type="time" id="end-time" value="18:00">
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="createBooking()">提交预订</button>
+        </div>
+
+        <div id="history" class="tab-content">
+            <h2>成员历史预订记录</h2>
+            <div class="search-box">
+                <input type="text" id="search-member" placeholder="输入成员姓名">
+                <button class="btn btn-primary" onclick="searchMemberBookings()">查询</button>
+            </div>
+            <div id="history-list" class="booking-list"></div>
+        </div>
+
+        <div id="cancel" class="tab-content">
+            <h2>取消预订</h2>
+            <div id="cancel-message" class="message"></div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>预订ID</label>
+                    <input type="number" id="cancel-booking-id" placeholder="请输入预订ID">
+                </div>
+                <div class="form-group">
+                    <label>取消码</label>
+                    <input type="text" id="cancel-code" placeholder="请输入6位取消码" style="text-transform: uppercase;">
+                </div>
+            </div>
+            <button class="btn btn-danger" onclick="cancelBooking()">取消预订</button>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('booking-date').value = today;
+            document.getElementById('today-date').textContent = '日期：' + today;
+            
+            loadStations();
+            loadTodayTimeline();
+        });
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+            
+            if (tabId === 'stations') loadStations();
+            if (tabId === 'booking') loadStationSelect();
+            if (tabId === 'today') loadTodayTimeline();
+        }
+
+        function showMessage(elementId, message, isError = false) {
+            const el = document.getElementById(elementId);
+            el.textContent = message;
+            el.className = 'message ' + (isError ? 'error' : 'success');
+            setTimeout(() => el.className = 'message', 3000);
+        }
+
+        async function loadStations() {
+            const res = await fetch(API_BASE + '/api/stations');
+            const stations = await res.json();
+            const container = document.getElementById('station-list');
+            
+            if (stations.length === 0) {
+                container.innerHTML = '<div class="empty-state">暂无工位，请先添加工位</div>';
+                return;
+            }
+            
+            container.innerHTML = stations.map(s => {
+                const typeClass = s.station_type === '固定工位' ? 'type-fixed' : 
+                                  s.station_type === '灵活工位' ? 'type-flex' : 'type-meeting';
+                const facilities = s.facilities ? s.facilities.split(',').filter(f => f).join('、') : '无';
+                return `
+                    <div class="station-item">
+                        <div class="station-info">
+                            <span class="station-number">${s.station_number}</span>
+                            <span class="station-type ${typeClass}">${s.station_type}</span>
+                            <div style="margin-top: 5px; font-size: 13px; color: #666;">
+                                容纳 ${s.capacity} 人 | 设施：${facilities}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function loadStationSelect() {
+            const res = await fetch(API_BASE + '/api/stations');
+            const stations = await res.json();
+            const select = document.getElementById('booking-station');
+            select.innerHTML = stations.map(s => 
+                `<option value="${s.id}">${s.station_number} - ${s.station_type}</option>`
+            ).join('');
+        }
+
+        async function addStation() {
+            const stationNumber = document.getElementById('station-number').value.trim();
+            const stationType = document.getElementById('station-type').value;
+            const capacity = parseInt(document.getElementById('station-capacity').value);
+            const facilities = Array.from(document.querySelectorAll('.facility:checked')).map(cb => cb.value);
+
+            if (!stationNumber) {
+                showMessage('station-message', '请输入工位编号', true);
+                return;
+            }
+
+            const res = await fetch(API_BASE + '/api/stations', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ station_number: stationNumber, station_type: stationType, capacity, facilities })
+            });
+
+            const data = await res.json();
+            if (res.ok) {
+                showMessage('station-message', data.message);
+                document.getElementById('station-number').value = '';
+                document.querySelectorAll('.facility').forEach(cb => cb.checked = false);
+                loadStations();
+                loadStationSelect();
+            } else {
+                showMessage('station-message', data.error, true);
+            }
+        }
+
+        async function createBooking() {
+            const memberName = document.getElementById('member-name').value.trim();
+            const stationId = document.getElementById('booking-station').value;
+            const bookingDate = document.getElementById('booking-date').value;
+            const startTime = document.getElementById('start-time').value;
+            const endTime = document.getElementById('end-time').value;
+
+            if (!memberName || !stationId || !bookingDate || !startTime || !endTime) {
+                showMessage('booking-message', '请填写完整信息', true);
+                return;
+            }
+
+            if (startTime >= endTime) {
+                showMessage('booking-message', '结束时间必须晚于开始时间', true);
+                return;
+            }
+
+            const res = await fetch(API_BASE + '/api/bookings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    member_name: memberName, 
+                    station_id: parseInt(stationId), 
+                    booking_date: bookingDate,
+                    start_time: startTime,
+                    end_time: endTime
+                })
+            });
+
+            const data = await res.json();
+            if (res.ok) {
+                showMessage('booking-message', data.message + '，预订ID：' + data.id + '，取消码：' + data.cancel_code + '（请妥善保存）');
+                loadTodayTimeline();
+            } else {
+                showMessage('booking-message', data.error, true);
+            }
+        }
+
+        async function loadTodayTimeline() {
+            const res = await fetch(API_BASE + '/api/bookings/today');
+            const data = await res.json();
+            const container = document.getElementById('timeline-container');
+            
+            if (data.stations.length === 0) {
+                container.innerHTML = '<div class="empty-state">暂无工位</div>';
+                return;
+            }
+
+            const startHour = 8;
+            const endHour = 22;
+            const totalHours = endHour - startHour;
+            
+            let html = '<div class="timeline-header">';
+            for (let h = startHour; h <= endHour; h++) {
+                html += `<div class="timeline-hour">${h.toString().padStart(2, '0')}:00</div>`;
+            }
+            html += '</div>';
+
+            data.stations.forEach(station => {
+                const typeClass = station.station_type === '固定工位' ? 'type-fixed' : 
+                                  station.station_type === '灵活工位' ? 'type-flex' : 'type-meeting';
+                const blockClass = station.station_type === '固定工位' ? 'block-fixed' : 
+                                   station.station_type === '灵活工位' ? 'block-flex' : 'block-meeting';
+                
+                html += `<div class="timeline-row">`;
+                html += `<div class="timeline-station">${station.station_number}<span class="station-type ${typeClass}" style="margin-left:5px;font-size:10px;">${station.station_type}</span></div>`;
+                html += `<div class="timeline-track">`;
+                
+                const stationBookings = data.bookings.filter(b => b.station_id === station.id);
+                stationBookings.forEach(booking => {
+                    const [startH, startM] = booking.start_time.split(':').map(Number);
+                    const [endH, endM] = booking.end_time.split(':').map(Number);
+                    const startPos = ((startH + startM/60 - startHour) / totalHours) * 100;
+                    const endPos = ((endH + endM/60 - startHour) / totalHours) * 100;
+                    const width = endPos - startPos;
+                    
+                    html += `<div class="timeline-block ${blockClass}" 
+                                 style="left: ${startPos}%; width: ${width}%;"
+                                 title="${booking.member_name} ${booking.start_time}-${booking.end_time} (ID:${booking.id})">
+                        ${booking.member_name}
+                    </div>`;
+                });
+                
+                html += `</div></div>`;
+            });
+
+            container.innerHTML = html;
+        }
+
+        async function searchMemberBookings() {
+            const name = document.getElementById('search-member').value.trim();
+            if (!name) {
+                document.getElementById('history-list').innerHTML = '<div class="empty-state">请输入成员姓名</div>';
+                return;
+            }
+
+            const res = await fetch(API_BASE + `/api/bookings/member?name=${encodeURIComponent(name)}`);
+            const bookings = await res.json();
+            const container = document.getElementById('history-list');
+
+            if (bookings.length === 0) {
+                container.innerHTML = '<div class="empty-state">暂无预订记录</div>';
+                return;
+            }
+
+            container.innerHTML = bookings.map(b => {
+                const typeClass = b.station_type === '固定工位' ? 'type-fixed' : 
+                                  b.station_type === '灵活工位' ? 'type-flex' : 'type-meeting';
+                return `
+                    <div class="booking-item">
+                        <div class="booking-info">
+                            <strong>${b.station_number}</strong>
+                            <span class="station-type ${typeClass}">${b.station_type}</span>
+                            <div style="margin-top: 5px; font-size: 13px; color: #666;">
+                                日期：${b.booking_date} | 时间：${b.start_time} - ${b.end_time} | 预订ID：${b.id}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function cancelBooking() {
+            const bookingId = document.getElementById('cancel-booking-id').value;
+            const cancelCode = document.getElementById('cancel-code').value.trim().toUpperCase();
+
+            if (!bookingId || !cancelCode) {
+                showMessage('cancel-message', '请填写完整信息', true);
+                return;
+            }
+
+            const res = await fetch(API_BASE + `/api/bookings/${bookingId}`, {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ cancel_code: cancelCode })
+            });
+
+            const data = await res.json();
+            if (res.ok) {
+                showMessage('cancel-message', data.message);
+                document.getElementById('cancel-booking-id').value = '';
+                document.getElementById('cancel-code').value = '';
+                loadTodayTimeline();
+            } else {
+                showMessage('cancel-message', data.error, true);
+            }
+        }
+    </script>
+</body>
+</html>
